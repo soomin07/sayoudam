@@ -146,9 +146,45 @@ function showTour(){
   $('tourImg').src = 'images/' + SITE.tourPhotos[tourIdx];
   $('tourCount').textContent = `${tourIdx+1} / ${SITE.tourPhotos.length}`;
 }
-$('spaceGrid').innerHTML = SITE.tourPhotos.slice(0,3).map((f,i)=>
-  `<button type="button" data-i="${i}" aria-label="상담소 사진 ${i+1} 크게 보기"><img src="images/${f}" alt="상담소 내부 ${i+1}" loading="lazy"></button>`).join('');
-$('spaceGrid').querySelectorAll('button').forEach(b=> b.onclick = ()=> openTour(+b.dataset.i));
+/* 홈의 둘러보기 슬라이드 — 한 장씩 자동으로 넘어갑니다.
+   (간격은 data.js 의 slideAutoSec. 마우스를 올리거나, 크게 보는 중이거나, 화면 밖이면 멈춥니다) */
+(function(){
+  const box = $('spaceSlider'), photos = SITE.tourPhotos;
+  if(!photos.length){ $('space').style.display = 'none'; return; }
+  $('spaceSlides').innerHTML = photos.map((f,i)=>
+    `<button type="button" class="space-slide${i?'':' on'}" aria-label="상담소 사진 ${i+1} 크게 보기"><img src="images/${f}" alt="상담소 내부 ${i+1}" decoding="async"></button>`).join('');
+  $('spaceDots').innerHTML = photos.map((_,i)=>
+    `<button type="button" class="${i?'':'on'}" aria-label="${i+1}번째 사진"></button>`).join('');
+  const slides = [...$('spaceSlides').children], dots = [...$('spaceDots').children];
+  let cur = 0, timer, hover = false, visible = false, swiped = false, startX = null;
+  function go(n){
+    cur = (n + slides.length) % slides.length;
+    slides.forEach((s,i)=> s.classList.toggle('on', i===cur));
+    dots.forEach((d,i)=> d.classList.toggle('on', i===cur));
+    restart();
+  }
+  function restart(){
+    clearInterval(timer);
+    if(slides.length > 1 && SITE.slideAutoSec > 0 && !matchMedia('(prefers-reduced-motion:reduce)').matches)
+      timer = setInterval(()=>{
+        if(visible && !hover && !$('tourModal').classList.contains('on')) go(cur+1);
+      }, SITE.slideAutoSec*1000);
+  }
+  slides.forEach((s,i)=> s.onclick = ()=>{ if(!swiped) openTour(i); });
+  dots.forEach((d,i)=> d.onclick = ()=> go(i));
+  $('spacePrev').onclick = ()=> go(cur-1);
+  $('spaceNext').onclick = ()=> go(cur+1);
+  if(slides.length < 2) ['spacePrev','spaceNext','spaceDots'].forEach(id=> $(id).style.display = 'none');
+  box.addEventListener('pointerenter', e=>{ if(e.pointerType==='mouse') hover = true; });
+  box.addEventListener('pointerleave', ()=> hover = false);
+  // 폰에서는 손가락으로 밀어서 넘기기
+  box.addEventListener('touchstart', e=>{ startX = e.touches[0].clientX; swiped = false; }, {passive:true});
+  box.addEventListener('touchend', e=>{
+    const dx = e.changedTouches[0].clientX - startX;
+    if(Math.abs(dx) > 40){ swiped = true; go(cur + (dx < 0 ? 1 : -1)); setTimeout(()=> swiped = false, 400); }
+  }, {passive:true});
+  new IntersectionObserver(es=>{ visible = es[0].isIntersecting; if(visible) restart(); }, {threshold:.3}).observe(box);
+})();
 document.addEventListener('keydown', e=>{
   if(!$('tourModal').classList.contains('on')) return;
   if(e.key==='Escape') $('tourModal').classList.remove('on');

@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-SemiBold.woff2">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=42">
+<link rel="stylesheet" href="style.css?v=43">
 </head>
 <body>
 
@@ -72,7 +72,12 @@
   <div class="wrap">
     <h2 class="section-title">상담소 둘러보기</h2>
     <p class="section-lead">공간을 미리 만나보세요. 사진을 누르면 크게 보입니다.</p>
-    <div class="space-grid" id="spaceGrid"></div>
+    <div class="space-slider" id="spaceSlider" role="group" aria-label="상담소 사진">
+      <div id="spaceSlides"></div>
+      <button type="button" class="space-nav space-prev" id="spacePrev" aria-label="이전 사진"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15.5 5 8.5 12 15.5 19"/></svg></button>
+      <button type="button" class="space-nav space-next" id="spaceNext" aria-label="다음 사진"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="8.5 5 15.5 12 8.5 19"/></svg></button>
+      <div class="space-dots" id="spaceDots"></div>
+    </div>
   </div>
 </section>
 
@@ -118,9 +123,9 @@
   <div class="tour-count" id="tourCount"></div>
 </div>
 
-<script src="data.js?v=42"></script>
-<script src="common.js?v=42"></script>
+<script src="data.js?v=43"></script>
+<script src="common.js?v=43"></script>
 <script src="//dapi.kakao.com/v2/maps/sdk.js?appkey=46970350652ce382f2b139fda1c9e3fa&libraries=services&autoload=false"></script>
-<script src="app.js?v=42"></script>
+<script src="app.js?v=43"></script>
 </body>
 </html>

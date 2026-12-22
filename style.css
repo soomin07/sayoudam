@@ -148,11 +148,21 @@ a:hover>.arw svg,button:hover>.arw svg{transform:translateX(2px)}
 /* ===== 상담소 둘러보기 (상담실 벽의 초록) ===== */
 .space{background:var(--green);color:#fff}
 .space .section-lead{color:#c9d6d2}
-.space-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.35fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:14px;margin-top:44px;aspect-ratio:2.05}
-.space-grid button{overflow:hidden;min-height:0;position:relative}
-.space-grid button:nth-child(2){grid-column:2;grid-row:1/3}
-.space-grid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s ease}
-.space-grid button:hover img{transform:scale(1.03)}
+.space-slider{position:relative;margin-top:44px;height:min(64vh,620px);overflow:hidden;background:#16231f}
+.space-slide{position:absolute;inset:0;width:100%;height:100%;opacity:0;visibility:hidden;transition:opacity 1s ease,visibility 0s 1s}
+.space-slide.on{opacity:1;visibility:visible;transition:opacity 1s ease,visibility 0s}
+.space-slide img{width:100%;height:100%;object-fit:cover}
+.space-slide:focus-visible{outline:3px solid #fff;outline-offset:-6px}
+.space-slider::after{content:'';position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(transparent,rgba(12,22,20,.5));pointer-events:none}
+.space-nav{position:absolute;z-index:2;top:50%;width:50px;height:50px;margin-top:-25px;display:grid;place-items:center;border-radius:50%;background:rgba(18,30,29,.5);color:#fff;transition:background .25s}
+.space-nav:hover{background:rgba(18,30,29,.8)}
+.space-nav svg{width:22px;height:22px}
+.space-prev{left:20px}.space-next{right:20px}
+.space-dots{position:absolute;z-index:2;left:0;right:0;bottom:8px;display:flex;justify-content:center;pointer-events:none}
+.space-dots button{width:28px;height:44px;display:grid;place-items:center;pointer-events:auto}
+.space-dots button::before{content:'';width:9px;height:9px;border-radius:5px;background:rgba(255,255,255,.6);transition:width .25s,background .25s}
+.space-dots button.on{width:40px}
+.space-dots button.on::before{width:24px;background:#fff}
 
 .tour-modal{position:fixed;inset:0;z-index:100;background:rgba(18,30,29,.96);display:none;flex-direction:column;padding:28px var(--gut)}
 .tour-modal.on{display:flex}
@@ -407,9 +417,10 @@ a.rec-link:hover{color:var(--accent-deep)}
   .quick-card+.quick-card{border-left:0;border-top:1px solid var(--line)}
   .svc-grid,.counselor-grid,.page-body .counselor-grid,.loc-grid{grid-template-columns:minmax(0,1fr)}
   .portrait{max-width:420px}
-  .space-grid{aspect-ratio:auto;grid-template-columns:1fr 1fr;grid-template-rows:none;gap:8px;margin-left:calc(var(--gut) * -1);margin-right:calc(var(--gut) * -1)}
-  .space-grid button{aspect-ratio:1}
-  .space-grid button:nth-child(2){grid-column:1/3;grid-row:1;aspect-ratio:1.6}
+  .space-slider{height:auto;aspect-ratio:4/3;margin-top:32px;margin-left:calc(var(--gut) * -1);margin-right:calc(var(--gut) * -1)}
+  .space-nav{width:44px;height:44px;margin-top:-22px}
+  .space-prev{left:8px}.space-next{right:8px}
+  .space-dots{bottom:0}
   .map-img-wrap{height:360px}
   .foot-cols{grid-template-columns:1fr;gap:24px}
   .foot-acts{width:100%}
