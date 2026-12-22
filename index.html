@@ -5,62 +5,89 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>사유담심리상담센터 · 원주 심리상담</title>
 <meta name="description" content="원주 심리상담센터 사유담. 개인·부부·가족 심리상담과 심리검사, 사진치료.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=18">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-SemiBold.woff2">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="style.css?v=42">
 </head>
 <body>
 
 <!-- ===== 공통 헤더(네비게이션)가 여기 자동 생성됩니다 ===== -->
 <div id="siteHeader"></div>
 
-<!-- ===== 메인 슬라이드 ===== -->
+<main>
+<h1 class="sr">사유담심리상담센터</h1>
+
+<!-- ===== 메인 슬라이드 (내용은 data.js 의 slides) ===== -->
 <div class="hero-slider" id="top">
   <div id="slides"></div>
-  <button class="slide-nav slide-prev" id="slidePrev" aria-label="이전"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15.5 5 8.5 12 15.5 19"/></svg></button>
-  <button class="slide-nav slide-next" id="slideNext" aria-label="다음"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="8.5 5 15.5 12 8.5 19"/></svg></button>
-  <div class="slide-dots" id="slideDots"></div>
-</div>
-
-<!-- ===== 3개 퀵버튼 ===== -->
-<div class="quick">
-  <div class="wrap">
-    <div class="quick-grid" id="quickGrid"></div>
+  <div class="hero-actions">
+    <a class="btn light" id="heroApply" href="#" target="_blank" rel="noopener">상담 신청하기</a>
+    <a class="btn line" id="heroTel" href="#"></a>
+  </div>
+  <div class="hero-voucher">
+    <p>정신건강 심리상담 바우처 <span>최대 64만 원 지원 가능</span></p>
+    <a id="heroVoucher" href="#" target="_blank" rel="noopener">발급받으러 가기</a>
+  </div>
+  <div class="hero-ctrl">
+    <button class="slide-nav slide-prev" id="slidePrev" aria-label="이전"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15.5 5 8.5 12 15.5 19"/></svg></button>
+    <div class="slide-dots" id="slideDots"></div>
+    <button class="slide-nav slide-next" id="slideNext" aria-label="다음"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="8.5 5 15.5 12 8.5 19"/></svg></button>
   </div>
 </div>
 
-<!-- ===== 상담진 소개 ===== -->
+<!-- ===== 3개 바로가기 ===== -->
+<div class="quick"><div class="quick-grid" id="quickGrid"></div></div>
+
+<!-- ===== 상담 서비스 (내용은 data.js 의 homeServices) ===== -->
+<section id="services">
+  <div class="wrap svc-grid">
+    <div class="svc-side">
+      <h2 class="section-title">상담 서비스</h2>
+      <p class="section-lead">개인·부부·가족상담과 심리검사까지, 지금 필요한 도움을 세심하게 연결해 드립니다.</p>
+      <img src="images/around1.jpg" alt="풍경사진 카드가 놓인 상담실 벽" loading="lazy">
+      <div class="svc-links"><a class="text-link" href="pages/process.html">상담진행절차</a><a class="text-link" href="pages/fee.html">비용안내</a></div>
+    </div>
+    <div id="svcList"></div>
+  </div>
+</section>
+
+<!-- ===== 대표 소개 ===== -->
 <section id="counselor">
+  <div class="wrap counselor-grid">
+    <div class="portrait" id="portrait">상담사 사진<br>(준비 중)</div>
+    <div>
+      <h2 class="counselor-name" id="cName"></h2>
+      <div class="counselor-role" id="cRole"></div>
+      <blockquote class="counselor-phil" id="cPhil"></blockquote>
+      <div class="prof-wrap" id="cCareer"></div>
+      <!-- #team 을 붙이면 상담사 소개 페이지의 '함께하는 상담사'부터 보입니다. -->
+      <div class="counselor-more"><a class="more-link" href="pages/counselor.html#team">상담사 소개 더 보기</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 상담소 둘러보기 (사진은 data.js 의 tourPhotos) ===== -->
+<section class="space" id="space">
   <div class="wrap">
-    <div class="eyebrow">Counselor</div>
-    <h2 class="section-title">대표 소개</h2>
-    <div class="counselor-grid">
-      <div class="portrait" id="portrait">상담사 사진<br>(준비 중)</div>
-      <div>
-        <div class="counselor-name" id="cName"></div>
-        <div class="counselor-role" id="cRole"></div>
-        <blockquote class="counselor-phil" id="cPhil"></blockquote>
-        <div class="prof-wrap" id="cCareer"></div>
-      </div>
-    </div>
-    <div style="text-align:center;margin-top:36px">
-      <!-- #team 을 붙이면 상담사 소개 페이지의 '함께하는 상담사'부터 보입니다.
-           (상단 메뉴로 들어갈 때는 #team 이 없으므로 맨 위부터 보입니다) -->
-      <a class="more-link" href="pages/counselor.html#team">상담사 소개 더 보기 →</a>
-    </div>
+    <h2 class="section-title">상담소 둘러보기</h2>
+    <p class="section-lead">공간을 미리 만나보세요. 사진을 누르면 크게 보입니다.</p>
+    <div class="space-grid" id="spaceGrid"></div>
   </div>
 </section>
 
 <!-- ===== 오시는 길 ===== -->
 <section class="location" id="location">
-  <div class="wrap">
-    <div class="eyebrow">Location</div>
-    <div class="loc-head">
+  <div class="wrap loc-grid">
+    <div class="loc-info">
       <h2 class="section-title">오시는 길</h2>
-      <a class="naver-btn naver-btn-sm" href="https://map.naver.com/p/entry/place/2046821271?c=15.00,0,0,0,dh&placePath=%2Fhome%3Ffrom%3Dmap%26fromPanelNum%3D1%26additionalHeight%3D76%26timestamp%3D202607222132%26locale%3Dko%26svcName%3Dmap_pcv5" target="_blank" rel="noopener"><span class="nb-mark">N</span>네이버지도<span class="nb-arw">›</span></a>
+      <dl>
+        <dt>주소</dt><dd id="addrLead"></dd>
+        <dt>운영시간</dt><dd id="locHours"></dd>
+        <dt>전화</dt><dd><a id="locTel" href="#"></a></dd>
+      </dl>
+      <a class="naver-btn" href="https://map.naver.com/p/entry/place/2046821271?c=15.00,0,0,0,dh&placePath=%2Fhome%3Ffrom%3Dmap%26fromPanelNum%3D1%26additionalHeight%3D76%26timestamp%3D202607222132%26locale%3Dko%26svcName%3Dmap_pcv5" target="_blank" rel="noopener"><span class="nb-mark">N</span>네이버지도에서 보기</a>
     </div>
-    <p class="section-lead addr" id="addrLead" style="font-family:'Gowun Batang',serif;color:var(--ink)"></p>
     <div class="map-img-wrap" id="mapWrap"></div>
   </div>
 </section>
@@ -71,6 +98,8 @@
     <div class="partners-track" id="partnersTrack"></div>
   </div>
 </div>
+
+</main>
 
 <!-- ===== 공통 하단 정보 바 + 푸터가 여기 자동 생성됩니다 ===== -->
 <div id="siteFooter"></div>
@@ -89,9 +118,9 @@
   <div class="tour-count" id="tourCount"></div>
 </div>
 
-<script src="data.js?v=18"></script>
-<script src="common.js?v=15"></script>
+<script src="data.js?v=42"></script>
+<script src="common.js?v=42"></script>
 <script src="//dapi.kakao.com/v2/maps/sdk.js?appkey=46970350652ce382f2b139fda1c9e3fa&libraries=services&autoload=false"></script>
-<script src="app.js?v=18"></script>
+<script src="app.js?v=42"></script>
 </body>
 </html>

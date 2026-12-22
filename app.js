@@ -16,7 +16,6 @@ const $ = (id) => document.getElementById(id);
              onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
            <div class="slide-noimg" style="display:none">센터 이미지 (준비 중)</div>`
         : `<div class="slide-noimg" style="display:flex">센터 이미지 ${i+1} (준비 중)</div>`}
-      <div class="slide-overlay"></div>
       <div class="slide-text ${s.align||'center'}">
         ${s.title?`<h2>${s.title}</h2>`:''}
         ${s.sub?`<p>${s.sub}</p>`:''}
@@ -25,7 +24,7 @@ const $ = (id) => document.getElementById(id);
 
   const slides = [...wrap.querySelectorAll('.slide')];
   const dotsWrap = $('slideDots');
-  dotsWrap.innerHTML = slides.map((_,i)=>`<button data-i="${i}" class="${i===0?'on':''}"></button>`).join('');
+  dotsWrap.innerHTML = slides.map((_,i)=>`<button type="button" data-i="${i}" class="${i===0?'on':''}" aria-label="${i+1}번째 사진"></button>`).join('');
   const dots = [...dotsWrap.querySelectorAll('button')];
   let cur = 0, timer;
   function go(n){
@@ -34,7 +33,7 @@ const $ = (id) => document.getElementById(id);
     dots.forEach((d,i)=>d.classList.toggle('on', i===cur));
   }
   function next(){ go(cur+1); }
-  function reset(){ if(SITE.slideAutoSec>0){ clearInterval(timer); timer=setInterval(next, SITE.slideAutoSec*1000);} }
+  function reset(){ if(SITE.slideAutoSec>0 && !matchMedia('(prefers-reduced-motion:reduce)').matches){ clearInterval(timer); timer=setInterval(next, SITE.slideAutoSec*1000);} }
   $('slideNext').onclick = ()=>{ next(); reset(); };
   $('slidePrev').onclick = ()=>{ go(cur-1); reset(); };
   dots.forEach(d=> d.onclick = ()=>{ go(+d.dataset.i); reset(); });
@@ -42,14 +41,19 @@ const $ = (id) => document.getElementById(id);
   else { $('slideNext').style.display='none'; $('slidePrev').style.display='none'; dotsWrap.style.display='none'; }
 })();
 
-/* ---------- 3개 퀵버튼 ---------- */
+/* ---------- 첫 화면 버튼 ---------- */
+$('heroApply').href = SITE.applyForm;
+$('heroVoucher').href = SITE.voucherUrl;
+$('heroTel').href = TEL;
+$('heroTel').textContent = SITE.phone;
+
+/* ---------- 3개 바로가기 ---------- */
 (function(){
-  $('quickGrid').innerHTML = SITE.quickButtons.map((b,i)=>`
-    <div class="quick-card" data-action="${b.action}" data-i="${i}">
-      <h3>${b.label}</h3>
-      <p>${b.desc||''}</p>
-      <div class="arrow">→</div>
-    </div>`).join('');
+  $('quickGrid').innerHTML = SITE.quickButtons.map(b=>`
+    <button type="button" class="quick-card" data-action="${b.action}">
+      <span><b>${b.label}</b><small>${b.desc||''}</small></span>
+      <span class="arw">${ARROW}</span>
+    </button>`).join('');
   $('quickGrid').querySelectorAll('.quick-card').forEach(card=>{
     card.onclick = ()=>{
       const a = card.dataset.action;
@@ -60,6 +64,10 @@ const $ = (id) => document.getElementById(id);
     };
   });
 })();
+
+/* ---------- 상담 서비스 목록 ---------- */
+$('svcList').innerHTML = (SITE.homeServices||[]).map(s=>
+  `<a class="svc-row" href="${resolveTarget(s.target)}"><b>${s.label}</b><span>${s.desc}</span><i class="arw">${ARROW}</i></a>`).join('');
 
 /* ---------- 상담진 소개 ---------- */
 function setText(id, txt){ const el=$(id); if(el) el.textContent = txt; }
@@ -129,15 +137,24 @@ if(SITE.counselor.photo){
 
 /* ---------- 상담소 둘러보기 모달 ---------- */
 let tourIdx = 0;
-function openTour(){
+function openTour(i){
   if(!SITE.tourPhotos.length) return;
-  tourIdx = 0; showTour();
+  tourIdx = i || 0; showTour();
   $('tourModal').classList.add('on');
 }
 function showTour(){
   $('tourImg').src = 'images/' + SITE.tourPhotos[tourIdx];
   $('tourCount').textContent = `${tourIdx+1} / ${SITE.tourPhotos.length}`;
 }
+$('spaceGrid').innerHTML = SITE.tourPhotos.slice(0,3).map((f,i)=>
+  `<button type="button" data-i="${i}" aria-label="상담소 사진 ${i+1} 크게 보기"><img src="images/${f}" alt="상담소 내부 ${i+1}" loading="lazy"></button>`).join('');
+$('spaceGrid').querySelectorAll('button').forEach(b=> b.onclick = ()=> openTour(+b.dataset.i));
+document.addEventListener('keydown', e=>{
+  if(!$('tourModal').classList.contains('on')) return;
+  if(e.key==='Escape') $('tourModal').classList.remove('on');
+  if(e.key==='ArrowLeft') $('tourPrev').click();
+  if(e.key==='ArrowRight') $('tourNext').click();
+});
 $('tourClose').onclick = ()=> $('tourModal').classList.remove('on');
 $('tourPrev').onclick = ()=>{ tourIdx=(tourIdx-1+SITE.tourPhotos.length)%SITE.tourPhotos.length; showTour(); };
 $('tourNext').onclick = ()=>{ tourIdx=(tourIdx+1)%SITE.tourPhotos.length; showTour(); };
@@ -146,11 +163,13 @@ $('tourModal').onclick = (e)=>{ if(e.target===$('tourModal')) $('tourModal').cla
 if(location.hash === '#tour'){ setTimeout(openTour, 300); }
 
 /* ---------- 오시는 길 카카오 지도 ---------- */
-setText('addrLead', SITE.address);
+$('addrLead').innerHTML = SITE.addressBr || SITE.address;
+$('locHours').innerHTML = SITE.hours.map(h=>h.day+' '+h.time).join('<br>');
+$('locTel').href = TEL;
+$('locTel').textContent = SITE.phone;
 (function(){
   const wrap = $('mapWrap');
   if(!wrap) return;
-  wrap.style.height = '400px';
   wrap.innerHTML = '<div class="map-noimg">지도를 불러오는 중입니다…</div>';
   function initKakao(){
     if(!window.kakao || !kakao.maps) return false;
@@ -174,6 +193,7 @@ setText('addrLead', SITE.address);
   }
   if(!initKakao()){
     let tries = 0;
-    const t = setInterval(function(){ tries++; if(initKakao() || tries > 50) clearInterval(t); }, 100);
+    const t = setInterval(function(){ tries++; if(initKakao()) clearInterval(t);
+      else if(tries > 50){ clearInterval(t); wrap.innerHTML = '<div class="map-noimg">지도를 불러오지 못했습니다.<br>네이버지도 버튼으로 위치를 확인해 주세요.</div>'; } }, 100);
   }
 })();

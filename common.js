@@ -11,6 +11,9 @@ const ROOT = IN_PAGES ? '../' : '';
 
 function _(id){ return document.getElementById(id); }
 
+/* 화살표 아이콘 */
+const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg>';
+
 /* ---------- 상담사 이력 HTML 만들기 (index + 상담사 소개 페이지 공용) ---------- */
 function buildCareerHTML(c){
   function list(items){ return `<ul class="career-list">${items.map(i=>`<li>${i}</li>`).join('')}</ul>`; }
@@ -40,192 +43,151 @@ function resolveTarget(t){
   return ROOT + t; // pages/xxx.html 같은 내부 경로
 }
 
+/* ---------- 지금 보고 있는 페이지 찾기 ---------- */
+const HERE = (location.pathname.split('/').pop() || '').replace(/\.html$/, '');
+const isHere = t => IN_PAGES && !!t && t.startsWith('pages/') && t.slice(6).replace(/\.html$/, '') === HERE;
+const HERE_GROUP = SITE.nav.find(g => (g.items || []).some(i => isHere(i.target)));
+const TEL = 'tel:' + SITE.phone.replace(/[^0-9+]/g, '');
+
+function navLink(it){
+  const t = it.target || '';
+  const ext = (t==='apply' || t==='blog' || t==='brunch' || t.startsWith('http')) ? ' target="_blank" rel="noopener"' : '';
+  return `<a href="${resolveTarget(t)}" data-target="${t}"${ext}${isHere(t) ? ' aria-current="page"' : ''}>${it.label}</a>`;
+}
+
 /* ---------- 헤더(네비게이션) 만들기 ---------- */
 function renderHeader(){
   const host = _('siteHeader');
   if(!host) return;
 
-  const brandText = `<span class="txt">${SITE.centerName}<small>${SITE.centerNameEn}</small></span>`;
-  const brandInner = SITE.logo
-    ? `<img class="brand-logo" src="${ROOT}images/${SITE.logo}" alt="${SITE.centerName}">${brandText}`
-    : brandText;
+  const logo = SITE.logo ? `<img class="brand-logo" src="${ROOT}images/${SITE.logo}" alt="">` : '';
+  const navHtml = SITE.nav.map((g,i)=> g.cta
+    ? `<a class="nav-cta" href="${resolveTarget(g.target)}">${g.title}<span class="nc-arw" aria-hidden="true">→</span></a>`
+    : `<div class="nav-group${g===HERE_GROUP ? ' here' : ''}">
+        <button type="button" class="nav-title" aria-expanded="false" aria-controls="navDrop${i}">${g.title}</button>
+        <div class="nav-drop" id="navDrop${i}">${(g.items||[]).map(navLink).join('')}</div>
+      </div>`).join('');
 
-  const navHtml = SITE.nav.map(g=>{
-    // cta 항목: 펼쳐지는 메뉴가 아니라 오른쪽에 떨어진 '버튼'
-    if(g.cta){
-      return `<a class="nav-cta" href="${resolveTarget(g.target)}" data-target="${g.target||''}">
-        <span class="nc-txt">${g.title}</span>
-        <span class="nc-arw" aria-hidden="true">→</span>
-      </a>`;
-    }
-    return `
-    <div class="nav-group">
-      <span class="nav-title">${g.title}</span>
-      <div class="nav-drop">
-        ${(g.items||[]).map(it=>{
-          const url = resolveTarget(it.target);
-          const ext = (it.target==='apply'||it.target==='blog'||it.target==='brunch'||(it.target||'').startsWith('http'))
-            ? ' target="_blank" rel="noopener"' : '';
-          return `<a href="${url}" data-target="${it.target||''}"${ext}>${it.label}</a>`;
-        }).join('')}
-      </div>
-    </div>`;
-  }).join('');
-
+  host.style.display = 'contents';   // 상단 바가 스크롤해도 위에 붙어 있도록
   host.innerHTML = `
     <header class="topbar">
-      <div class="wrap topbar-top">
-        <a href="${ROOT}index.html" class="brand">${brandInner}</a>
+      <div class="topbar-in">
+        <a href="${ROOT}index.html" class="brand">${logo}<span class="txt">${SITE.centerName}</span></a>
+        <nav class="mainnav" id="mainnav" aria-label="주 메뉴"><div class="mainnav-inner">${navHtml}</div></nav>
         <a class="top-apply" href="${SITE.applyForm}" target="_blank" rel="noopener">상담 예약</a>
-        <button class="nav-toggle" id="navToggle" aria-label="메뉴">☰</button>
+        <button type="button" class="nav-toggle" id="navToggle" aria-label="메뉴" aria-expanded="false" aria-controls="mainnav"><i></i><i></i></button>
       </div>
-      <nav class="mainnav" id="mainnav">
-        <div class="wrap mainnav-inner">${navHtml}</div>
-      </nav>
     </header>`;
 
-  // 둘러보기 항목: 메인페이지에서는 팝업, 하위페이지에서는 메인으로 이동
+  const nav = _('mainnav'), toggle = _('navToggle');
+  function closeGroups(){
+    host.querySelectorAll('.nav-group.open').forEach(g=>{
+      g.classList.remove('open');
+      g.querySelector('.nav-title').setAttribute('aria-expanded','false');
+    });
+  }
+  function setMenu(open){
+    nav.classList.toggle('open', open);
+    toggle.setAttribute('aria-expanded', open);
+    document.body.style.overflow = open ? 'hidden' : '';
+    if(!open) closeGroups();
+  }
+  // 둘러보기: 메인에서는 팝업, 하위 페이지에서는 메인으로 이동
   host.querySelectorAll('a[data-target="tour"]').forEach(a=>{
     a.addEventListener('click', e=>{
       if(typeof openTour === 'function' && !IN_PAGES){ e.preventDefault(); openTour(); }
     });
   });
-  /* 카테고리 제목 탭(클릭)으로 펼치기 — 터치 기기(아이패드 등)에서 hover가 안 되는 문제 해결
-     모바일에서는 항목 수만큼의 '실제 높이'를 재서 넣어줍니다.
-     (높이를 넉넉히 잡아두면 빈 공간에서 애니메이션이 헛돌아 뚝뚝 끊겨 보입니다) */
-  const isNarrow = ()=> matchMedia('(max-width:860px)').matches;
-  function closeGroups(){
-    host.querySelectorAll('.nav-group.open').forEach(g=>{
-      g.classList.remove('open');
-      const d = g.querySelector('.nav-drop');
-      if(d) d.style.maxHeight = '';
-    });
-  }
-  host.querySelectorAll('.nav-group > .nav-title').forEach(title=>{
+  // 카테고리 제목을 누르면 펼치기 (터치 기기 포함)
+  host.querySelectorAll('.nav-title').forEach(title=>{
     title.addEventListener('click', e=>{
-      const group = title.parentElement;
-      const isOpen = group.classList.contains('open');
+      const group = title.parentElement, wasOpen = group.classList.contains('open');
       closeGroups();
-      if(!isOpen){
-        group.classList.add('open');
-        const drop = group.querySelector('.nav-drop');
-        if(drop && isNarrow()) drop.style.maxHeight = drop.scrollHeight + 'px';
-      }
+      if(!wasOpen){ group.classList.add('open'); title.setAttribute('aria-expanded','true'); }
       e.stopPropagation();
     });
   });
-  // 바깥을 탭하면 열린 메뉴 닫기
+  host.querySelectorAll('.nav-drop a').forEach(a=> a.addEventListener('click', ()=> setMenu(false)));
+  toggle.addEventListener('click', e=>{ e.stopPropagation(); setMenu(!nav.classList.contains('open')); });
   document.addEventListener('click', closeGroups);
-  // 하위 링크 클릭 시 메뉴 닫기
-  host.querySelectorAll('.nav-drop a').forEach(a=>{
-    a.addEventListener('click', ()=>{
-      _('mainnav')?.classList.remove('open');
-      closeGroups();
-    });
-  });
-  // 화면 크기가 바뀌면 잔여 높이값 정리
-  addEventListener('resize', ()=>{
-    host.querySelectorAll('.nav-drop').forEach(d=>{
-      if(!isNarrow()) d.style.maxHeight = '';
-      else if(d.parentElement.classList.contains('open')) d.style.maxHeight = d.scrollHeight + 'px';
-    });
-  }, {passive:true});
-  _('navToggle')?.addEventListener('click', ()=> _('mainnav')?.classList.toggle('open'));
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ setMenu(false); document.activeElement?.blur(); } });
+  matchMedia('(max-width:1180px)').addEventListener('change', ()=> setMenu(false));
 }
 
-/* ---------- 하단 정보 바 + 푸터 만들기 ---------- */
+/* ---------- 하단 만들기 ---------- */
 function renderFooter(){
   const host = _('siteFooter');
   if(!host) return;
-
-  const hoursHtml = SITE.hours.map(h=>
-    `<div class="cb-row"><span>${h.day}</span><span>${h.time}</span></div>`).join('');
-
-  /* 채널 버튼 — mark 는 서비스를 알아보게 하는 글자 표시 (N=네이버, B=브런치) */
-  const sns = [
-    {url:SITE.blogUrl,      label:'블로그',       mark:'N',  cls:'sns-naver'},
-    {url:SITE.brunchUrl,    label:'브런치',       mark:'B',  cls:'sns-brunch'},
-    {url:SITE.instagramUrl, label:'인스타그램',   mark:'◉',  cls:''},
-    {url:SITE.youtubeUrl,   label:'유튜브',       mark:'▶',  cls:''},
-  ].filter(s=>s.url);
-  const snsHtml = sns.map(s=>
-    `<a class="sns-btn ${s.cls}" href="${s.url}" target="_blank" rel="noopener">`
-    + `<span class="sns-mark">${s.mark}</span>${s.label}</a>`).join('');
+  const channels = [['인스타그램',SITE.instagramUrl],['유튜브',SITE.youtubeUrl]]
+    .filter(c=>c[1]).map(c=>`<a href="${c[1]}" target="_blank" rel="noopener">${c[0]}</a>`).join('');
+  const biz = [
+    SITE.representative ? '대표 '+SITE.representative : '',
+    SITE.businessNumber ? '사업자등록번호 '+SITE.businessNumber : '',
+    SITE.mailOrderNumber ? '통신판매업 '+SITE.mailOrderNumber : ''
+  ].filter(Boolean).map(t=>`<span style="white-space:nowrap">${t}</span>`).join(' · ');
 
   host.innerHTML = `
-    <div class="contact-bar" id="contact">
-      <div class="wrap contact-grid">
-        <div class="cb-block">
-          <h4>문 의 처</h4>
-          <div class="big">${SITE.phone}</div>
-          ${SITE.phone2?`<div class="big" style="font-size:1.15rem">${SITE.phone2}</div>`:''}
-          ${SITE.email?`<div style="color:#cbc6ba;margin-top:10px;font-size:.92rem">E-MAIL: ${SITE.email}</div>`:''}
+    <footer class="site-foot" id="contact">
+      <div class="wrap foot-call">
+        <div>
+          <p>전화로 편하게 문의해 주세요.</p>
+          <a class="foot-tel" href="${TEL}">${SITE.phone}</a>
+          ${SITE.phone2 ? `<p>${SITE.phone2}</p>` : ''}
         </div>
-        <div class="cb-block">
-          <h4>운 영 시 간</h4>
-          ${SITE.hoursNote?`<div class="cb-hours-note">${SITE.hoursNote}</div>`:''}
-          ${hoursHtml}
-        </div>
-        <div class="cb-block">
-          <h4>주 소</h4>
-          <div style="color:#cbc6ba;font-size:.95rem;line-height:1.9">${SITE.addressBr || SITE.address}</div>
-        </div>
-        <div class="cb-block">
-          <h4>채 널</h4>
-          <div class="sns-links">${snsHtml}</div>
-        </div>
+        <div class="foot-acts"><a class="btn light" href="${SITE.applyForm}" target="_blank" rel="noopener">상담 신청서 작성하기</a></div>
       </div>
-    </div>
-    <footer>
-      <div class="wrap foot-inner">
-        <div class="fname">${SITE.centerName}${SITE.representative?' | 대표: '+SITE.representative:''}</div>
-        <p>주소: ${SITE.addressBr || SITE.address}</p>
-        <p>T. ${SITE.phone}${SITE.email?' | E. '+SITE.email:''}</p>
-        ${(SITE.businessNumber||SITE.mailOrderNumber)?`<p>${[
-          SITE.businessNumber ? '사업자등록번호: '+SITE.businessNumber : '',
-          SITE.mailOrderNumber ? '통신판매업: '+SITE.mailOrderNumber : ''
-        ].filter(Boolean).join(' | ')}</p>`:''}
-        <p class="foot-links"><a href="${ROOT}pages/privacy.html">개인정보처리방침</a></p>
+      <div class="wrap foot-cols">
+        <div><h4>운영시간</h4>${SITE.hours.map(h=>`<div>${h.day} ${h.time}</div>`).join('')}${SITE.hoursNote ? `<div>${SITE.hoursNote}</div>` : ''}</div>
+        <div><h4>주소</h4>${SITE.addressBr || SITE.address}</div>
+        <div class="ch"><h4>채널</h4>${SITE.blogUrl ? `<a class="blog-btn" href="${SITE.blogUrl}" target="_blank" rel="noopener" aria-label="네이버 블로그"><span class="sns-mark" aria-hidden="true">N</span>블로그</a>` : ''}${channels}${SITE.email ? `<div>${SITE.email}</div>` : ''}</div>
+      </div>
+      <div class="foot-legal"><div class="wrap">
+        <div>${SITE.centerName}${biz ? ' · '+biz : ''}</div>
+        <a href="${ROOT}pages/privacy.html">개인정보처리방침</a>
         <p class="foot-copy">© ${SITE.copyrightYear||new Date().getFullYear()} ${SITE.centerName}. All rights reserved.<br>
           이 홈페이지의 사진과 글은 저작권법의 보호를 받으며, 무단 복제·전재·배포를 금합니다.</p>
-      </div>
-    </footer>`;
+      </div></div>
+    </footer>
+    <div class="dock"><a href="${TEL}">전화하기</a><a href="${SITE.applyForm}" target="_blank" rel="noopener">상담 신청하기</a></div>`;
 }
 
-/* ---------- 하위페이지 상단 배경사진 랜덤 적용 ----------
-   .page-hero.hero-photo 가 있는 페이지에서만 동작.
-   들어올 때 무작위로 한 장을 골라 깔고, 보는 동안은 고정(자동으로 안 바뀜). */
-function applyRandomHero(){
-  const hero = document.querySelector('.page-hero.hero-photo');
+/* ---------- 하위 페이지 꾸미기 ----------
+   · 상단: 제목 옆에 사진 (메뉴 묶음별 사진은 data.js 의 pageHeroImages)
+     센터 안내·인사말은 heroImages 중 한 장이 무작위로 깔립니다.
+   · 본문 왼쪽: 같은 묶음의 다른 페이지 목록 + 전화번호 */
+function renderSubpage(){
+  const hero = document.querySelector('.page-hero');
   if(!hero) return;
-  if(!SITE.heroImages || !SITE.heroImages.length){
-    console.warn('[사유담] data.js 에 heroImages 목록이 없습니다. data.js 를 새로 올려주세요.');
-    return;
-  }
-  const wash = 'linear-gradient(rgba(43,29,23,.36),rgba(43,29,23,.5))';
-  // 무작위 순서로 시도해, 실제로 불러와지는 첫 사진을 사용합니다.
-  const list = SITE.heroImages.slice().sort(()=> Math.random() - .5);
+  const eyebrow = hero.querySelector('.eyebrow');
+  if(eyebrow){ if(HERE_GROUP) eyebrow.textContent = HERE_GROUP.title; else eyebrow.remove(); }
 
-  (function tryNext(i){
-    if(i >= list.length){
-      // 사진을 하나도 못 찾으면 사진 없는 원래 모습으로 (글씨가 안 보이는 일 방지)
-      console.warn('[사유담] 배경 사진을 찾을 수 없습니다. images/hero 폴더가 업로드되었는지 확인해 주세요.'
-        + ' 확인용 주소: ' + ROOT + 'images/' + (list[0].src || list[0]));
-      return;
-    }
-    const item = list[i];
-    const src = item.src || item;               // 문자열/객체 둘 다 허용
-    const pos = item.pos || 'center 45%';
-    const url = ROOT + 'images/' + src;
-    const probe = new Image();
-    probe.onload = ()=>{
-      hero.style.backgroundImage = `${wash},url('${url}')`;
-      hero.style.backgroundPosition = pos;
-      hero.classList.add('hero-ready');         // 사진이 확인된 뒤에만 사진용 스타일 적용
-    };
-    probe.onerror = ()=> tryNext(i + 1);
-    probe.src = url;
-  })(0);
+  let pic;
+  if(hero.classList.contains('hero-photo') && (SITE.heroImages||[]).length){
+    pic = SITE.heroImages[Math.floor(Math.random() * SITE.heroImages.length)];
+  }else{
+    const map = SITE.pageHeroImages || {};
+    pic = map[HERE_GROUP ? HERE_GROUP.title : ''] || map.default;
+  }
+  if(pic){
+    const el = document.createElement('div');
+    el.className = 'hero-pic';
+    el.style.backgroundImage = `url("${ROOT}images/${pic.src || pic}")`;
+    if(pic.pos) el.style.backgroundPosition = pic.pos;
+    hero.appendChild(el);
+  }
+
+  const body = document.querySelector('.page-body');
+  if(!body) return;
+  const items = HERE_GROUP ? HERE_GROUP.items : [];
+  const side = document.createElement('aside');
+  side.className = 'side';
+  side.innerHTML = (items.length > 1 ? `<nav class="side-nav" aria-label="${HERE_GROUP.title}">${items.map(navLink).join('')}</nav>` : '')
+    + `<div class="side-call">전화 문의<a href="${TEL}">${SITE.phone}</a><span>${SITE.hours.map(h=>h.day+' '+h.time).join('<br>')}</span></div>`;
+  body.prepend(side);
+  body.classList.add('has-side');
+  // 좁은 화면의 가로 목록에서 현재 페이지가 보이도록
+  const nav = side.querySelector('.side-nav'), cur = side.querySelector('[aria-current]');
+  if(nav && cur) nav.scrollLeft = cur.offsetLeft - 24;
 }
 
 /* ---------- 갤러리 입장 전환 ----------
@@ -264,7 +226,7 @@ function initArriveFade(){
   }catch(e){}
   if(!arrived) return;
   const ov = document.createElement('div');
-  ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#f6f1e8;opacity:1;transition:opacity 1.1s ease;pointer-events:none';
+  ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#fff;opacity:1;transition:opacity 1.1s ease;pointer-events:none';
   document.body.appendChild(ov);
   requestAnimationFrame(()=> requestAnimationFrame(()=>{ ov.style.opacity='0'; }));
   setTimeout(()=> ov.remove(), 1300);
@@ -272,6 +234,6 @@ function initArriveFade(){
 
 renderHeader();
 renderFooter();
-applyRandomHero();
+renderSubpage();
 initGalleryDim();
 initArriveFade();

@@ -46,6 +46,7 @@ const SITE = {
   programForm: 'https://form.naver.com/response/IxwFcIJf1gf',           // 프로그램·집단 신청서 (사진치료, 부모교육, 사진 집단상담, SP, 상담자 훈련)
   testForm: 'https://form.naver.com/response/8OxsBQIzIEk',              // 심리검사 신청서
   eapForm: 'https://form.naver.com/response/6qmqyRRaB83',               // 기업·직장인 상담 문의
+  voucherUrl: 'https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00005567',  // 정신건강 심리상담 바우처 신청 (복지로)
   blogUrl: 'https://blog.naver.com/sayoudam',          // 네이버 블로그
   brunchUrl: 'https://brunch.co.kr/@sayoudam',         // 브런치
   instagramUrl: '',      // 인스타 주소
@@ -125,6 +126,33 @@ const SITE = {
     { src: 'hero/hero1.jpg', pos: 'center 35%' },   // 메타세쿼이아 (나무 꼭대기~논밭이 다 보이도록)
     { src: 'hero/hero2.jpg', pos: 'center 45%' },   // 눈밭
     { src: 'hero/hero3.jpg', pos: 'center 45%' },   // 은행나무
+  ],
+
+  /* ---------- 하위페이지 상단 사진 (메뉴 묶음별) ----------
+     - 왼쪽은 위 nav 의 큰 메뉴 이름과 똑같이, 오른쪽은 images 폴더의 사진 파일명
+     - pos : 사진에서 보여줄 위치 (필요할 때만) */
+  pageHeroImages: {
+    '센터 소개':          { src: 'around2.jpg' },
+    '이용안내':           { src: 'around3.jpg', pos: 'center 70%' },
+    '상담 서비스':        { src: 'main_slide2.jpg', pos: 'center 80%' },
+    '교육·집단 프로그램': { src: 'around2.jpg' },
+    '심리검사':           { src: 'main_slide3.jpg', pos: 'center 30%' },
+    '센터소식':           { src: 'around1.jpg' },
+    default:              { src: 'around1.jpg' },   // 메뉴에 없는 페이지 (개인정보처리방침 등)
+  },
+
+  /* ---------- 홈 화면 '상담 서비스' 목록 ----------
+     - label: 이름 / desc: 한 줄 설명 / target: 이동할 페이지 */
+  homeServices: [
+    { label: '개인상담', desc: '혼자 해결하기 어려운 마음을 함께 이해하고 정리해가는 시간입니다.', target: 'pages/program-personal.html' },
+    { label: '커플·부부상담', desc: '서로를 이해하는 대화가 다시 시작될 수 있도록 함께합니다.', target: 'pages/program-couple.html' },
+    { label: '청소년·부모상담', desc: '청소년과 부모, 각자에게 필요한 상담을 따로 진행합니다.', target: 'pages/program-youth.html' },
+    { label: '시니어상담', desc: '지나온 시간을 함께 돌아보고, 지금의 마음을 편안히 놓아두는 자리입니다.', target: 'pages/program-senior.html' },
+    { label: '가족상담', desc: '한 사람의 어려움을 가족이 함께 이해하고, 관계의 회복을 도와가는 시간입니다.', target: 'pages/program-family.html' },
+    { label: '기업·직장인 상담', desc: '일하는 사람의 마음을 돌보는 것이, 건강한 조직의 시작입니다.', target: 'pages/program-eap.html' },
+    { label: '사진치료', desc: '말로 다 담기 어려운 마음을, 한 장의 사진을 매개로 함께 바라봅니다.', target: 'pages/program-phototherapy.html' },
+    { label: '비대면 상담', desc: '어디에 계시든, 편안한 공간에서 화상으로 만나뵙습니다.', target: 'pages/program-online.html' },
+    { label: '심리검사', desc: '나를 더 깊이 이해하기 위해, 마음을 객관적으로 살펴보는 시간입니다.', target: 'pages/program-test.html' },
   ],
 
   /* ---------- 가운데 3개 버튼 ---------- */
