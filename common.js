@@ -148,7 +148,7 @@ function renderFooter(){
           이 홈페이지의 사진과 글은 저작권법의 보호를 받으며, 무단 복제·전재·배포를 금합니다.</p>
       </div></div>
     </footer>
-    <div class="dock"><a href="${TEL}">전화하기</a><a href="${SITE.applyForm}" target="_blank" rel="noopener">상담 신청하기</a></div>`;
+    <div class="dock"><a href="${TEL}">전화하기</a><a href="${SITE.applyForm}" target="_blank" rel="noopener">신청서 작성</a></div>`;
 }
 
 /* ---------- 하위 페이지 꾸미기 ----------
